@@ -250,7 +250,7 @@ app.get('/app.js', (req, res) => res.sendFile(path.join(__dirname, 'app.js')));
 app.use((req, res) => res.status(404).json({ error: '요청한 주소를 찾을 수 없습니다.' }));
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
-  const status = Number(error.status) >= 400 && Number(error.status) < 500 ? Number(error.status) : 500;
+  const status = Number(error.status) >= 400 && Number(error.status) < 600 ? Number(error.status) : 500;
   if (status === 500) console.error('Request failed:', error.message);
   res.status(status).json({ error: status === 500 ? '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.' : error.message });
 });
