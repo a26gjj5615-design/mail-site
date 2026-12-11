@@ -4,12 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f7fb">
-  <meta name="description" content="메일을 한곳에서 편리하게 관리하는 Moru Mail 데모입니다.">
+  <meta name="description" content="Gmail 계정을 연결해 메일을 관리하는 Moru Mail입니다.">
   <title>Moru Mail — 메일함</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .account-connect{color:#1a73e8;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:20px;background:#e8f0fe;white-space:nowrap}
+    .account-connect:hover{background:#d3e3fd}
+    .account-logout{border:0;background:transparent;color:#5f6368;font-size:11px;cursor:pointer;white-space:nowrap;padding:8px}
+    .account-logout:hover{color:#202124;text-decoration:underline}
+    .connect-empty{margin-top:16px;border:0;border-radius:18px;padding:10px 18px;background:#c2e7ff;color:#001d35;font-weight:600;cursor:pointer}
+    [hidden]{display:none!important}
+    @media(max-width:740px){.account-connect{font-size:11px;padding:7px 9px}.account-logout{font-size:10px;padding:6px}}
+  </style>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -30,9 +39,9 @@
   <div class="app-shell">
     <header class="topbar">
       <button class="icon-button menu-toggle" id="menu-toggle" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
-      <a class="brand" href="#" aria-label="Moru Mail 홈"><span class="brand-mark">m</span><span>Moru<span class="brand-mail">Mail</span></span></a>
+      <a class="brand" href="/" aria-label="Moru Mail 홈"><span class="brand-mark">m</span><span>Moru<span class="brand-mail">Mail</span></span></a>
       <label class="search-box"><svg><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="메일 검색" aria-label="메일 검색"><kbd>/</kbd></label>
-      <div class="top-actions"><span class="demo-label"><span></span>데모 모드</span><button class="avatar avatar-top" aria-label="프로필: 김민지">민</button></div>
+      <div class="top-actions"><a class="account-connect" id="account-connect" href="/auth/google">Google 계정 연결</a><button class="account-logout" id="account-logout" hidden>로그아웃</button><button class="avatar avatar-top" id="profile-avatar" aria-label="Google 계정" hidden>민</button></div>
     </header>
     <div class="workspace">
       <aside class="sidebar" id="sidebar">
@@ -44,17 +53,17 @@
           <button class="folder-link" data-folder="drafts"><svg><use href="#i-file"/></svg><span>임시보관함</span></button>
           <button class="folder-link" data-folder="trash"><svg><use href="#i-trash"/></svg><span>휴지통</span></button>
         </nav>
-        <div class="sidebar-bottom"><div class="storage-label"><span>저장용량</span><span>2.4 GB / 15 GB</span></div><div class="storage-track"><span></span></div><p>데모 데이터로 구성된 화면이에요.</p></div>
+        <div class="sidebar-bottom"><div class="storage-label"><span>연결된 계정</span><span id="account-email">없음</span></div><div class="storage-track"><span></span></div><p>Google OAuth로 연결하며 비밀번호를 저장하지 않습니다.</p></div>
       </aside>
       <main class="main-panel">
         <section class="mail-list-panel" aria-label="메일 목록">
-          <div class="list-heading"><div><p class="eyebrow">MONDAY, MAY 20</p><h1 id="folder-title">받은편지함 <span id="total-count"></span></h1></div><button class="icon-button list-menu" aria-label="더 보기"><svg><use href="#i-more"/></svg></button></div>
-          <div class="list-toolbar"><label class="select-all"><input type="checkbox" id="select-all" aria-label="모든 메일 선택"><span>전체 선택</span></label><div class="toolbar-actions"><button class="icon-button" id="mark-read" title="읽음으로 표시" aria-label="읽음으로 표시"><svg><use href="#i-inbox"/></svg></button><button class="icon-button" id="archive-selected" title="보관" aria-label="보관"><svg><use href="#i-archive"/></svg></button><button class="icon-button" id="delete-selected" title="삭제" aria-label="삭제"><svg><use href="#i-trash"/></svg></button></div></div>
+          <div class="list-heading"><div><p class="eyebrow">GMAIL</p><h1 id="folder-title">받은편지함 <span id="total-count"></span></h1></div><button class="icon-button list-menu" aria-label="더 보기"><svg><use href="#i-more"/></svg></button></div>
+          <div class="list-toolbar"><label class="select-all"><input type="checkbox" id="select-all" aria-label="모든 메일 선택"><span>전체 선택</span></label><div class="toolbar-actions"><button class="icon-button" id="mark-read" title="읽음으로 표시" aria-label="읽음으로 표시"><svg><use href="#i-inbox"/></svg></button><button class="icon-button" id="archive-selected" title="보관" aria-label="보관"><svg><use href="#i-archive"/></svg></button><button class="icon-button" id="delete-selected" title="휴지통으로 이동" aria-label="휴지통으로 이동"><svg><use href="#i-trash"/></svg></button></div></div>
           <div class="message-list" id="message-list" role="list"></div>
-          <div class="empty-state" id="empty-state" hidden><div class="empty-icon">✉</div><h2>메일이 없어요</h2><p>다른 편지함을 확인하거나 검색어를 바꿔보세요.</p></div>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-icon">✉</div><h2 id="empty-title">메일이 없어요</h2><p id="empty-copy">Gmail 계정을 연결하면 메일을 불러옵니다.</p><button class="connect-empty" id="empty-connect">Google 계정 연결</button></div>
           <div class="list-footer" id="list-footer"></div>
         </section>
-        <section class="reading-panel" id="reading-panel" aria-label="메일 내용"><div class="reading-empty"><div class="empty-art"><span>✉</span></div><h2>반가워요, 민지님</h2><p>메일을 선택하면 여기에 내용이 표시됩니다.</p><button class="text-action" id="reading-compose">새 메일 작성 <span>↗</span></button></div></section>
+        <section class="reading-panel" id="reading-panel" aria-label="메일 내용"><div class="reading-empty"><div class="empty-art"><span>✉</span></div><h2>메일을 선택해 주세요</h2><p>메일을 선택하면 여기에 내용이 표시됩니다.</p><button class="text-action" id="reading-compose">새 메일 작성 <span>↗</span></button></div></section>
       </main>
     </div>
   </div>
