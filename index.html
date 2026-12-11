@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="메일을 한곳에서 편리하게 관리하는 Moru Mail 데모입니다.">
+  <title>Moru Mail — 메일함</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 4h16l2 11v4H2v-4L4 4Z"/><path d="M2 14h6l2 3h4l2-3h6"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="i-reply" viewBox="0 0 24 24"><path d="m9 17-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/></symbol>
+  </svg>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-button menu-toggle" id="menu-toggle" aria-label="메뉴 열기"><svg><use href="#i-menu"/></svg></button>
+      <a class="brand" href="#" aria-label="Moru Mail 홈"><span class="brand-mark">m</span><span>Moru<span class="brand-mail">Mail</span></span></a>
+      <label class="search-box"><svg><use href="#i-search"/></svg><input id="search-input" type="search" placeholder="메일 검색" aria-label="메일 검색"><kbd>/</kbd></label>
+      <div class="top-actions"><span class="demo-label"><span></span>데모 모드</span><button class="avatar avatar-top" aria-label="프로필: 김민지">민</button></div>
+    </header>
+    <div class="workspace">
+      <aside class="sidebar" id="sidebar">
+        <button class="compose-button" id="compose-open"><svg><use href="#i-plus"/></svg>메일 쓰기</button>
+        <nav class="folder-nav" aria-label="메일 폴더">
+          <button class="folder-link active" data-folder="inbox"><svg><use href="#i-inbox"/></svg><span>받은편지함</span><span class="folder-count" id="inbox-count"></span></button>
+          <button class="folder-link" data-folder="starred"><svg><use href="#i-star"/></svg><span>별표 편지함</span></button>
+          <button class="folder-link" data-folder="sent"><svg><use href="#i-send"/></svg><span>보낸편지함</span></button>
+          <button class="folder-link" data-folder="drafts"><svg><use href="#i-file"/></svg><span>임시보관함</span></button>
+          <button class="folder-link" data-folder="trash"><svg><use href="#i-trash"/></svg><span>휴지통</span></button>
+        </nav>
+        <div class="sidebar-bottom"><div class="storage-label"><span>저장용량</span><span>2.4 GB / 15 GB</span></div><div class="storage-track"><span></span></div><p>데모 데이터로 구성된 화면이에요.</p></div>
+      </aside>
+      <main class="main-panel">
+        <section class="mail-list-panel" aria-label="메일 목록">
+          <div class="list-heading"><div><p class="eyebrow">MONDAY, MAY 20</p><h1 id="folder-title">받은편지함 <span id="total-count"></span></h1></div><button class="icon-button list-menu" aria-label="더 보기"><svg><use href="#i-more"/></svg></button></div>
+          <div class="list-toolbar"><label class="select-all"><input type="checkbox" id="select-all" aria-label="모든 메일 선택"><span>전체 선택</span></label><div class="toolbar-actions"><button class="icon-button" id="mark-read" title="읽음으로 표시" aria-label="읽음으로 표시"><svg><use href="#i-inbox"/></svg></button><button class="icon-button" id="archive-selected" title="보관" aria-label="보관"><svg><use href="#i-archive"/></svg></button><button class="icon-button" id="delete-selected" title="삭제" aria-label="삭제"><svg><use href="#i-trash"/></svg></button></div></div>
+          <div class="message-list" id="message-list" role="list"></div>
+          <div class="empty-state" id="empty-state" hidden><div class="empty-icon">✉</div><h2>메일이 없어요</h2><p>다른 편지함을 확인하거나 검색어를 바꿔보세요.</p></div>
+          <div class="list-footer" id="list-footer"></div>
+        </section>
+        <section class="reading-panel" id="reading-panel" aria-label="메일 내용"><div class="reading-empty"><div class="empty-art"><span>✉</span></div><h2>반가워요, 민지님</h2><p>메일을 선택하면 여기에 내용이 표시됩니다.</p><button class="text-action" id="reading-compose">새 메일 작성 <span>↗</span></button></div></section>
+      </main>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="compose-modal" hidden>
+    <section class="compose-modal" role="dialog" aria-modal="true" aria-labelledby="compose-title">
+      <header class="compose-header"><h2 id="compose-title">새 메일</h2><button class="icon-button" id="compose-close" aria-label="닫기"><svg><use href="#i-close"/></svg></button></header>
+      <form id="compose-form"><label class="compose-field"><span>받는 사람</span><input id="compose-to" type="email" placeholder="name@example.com" required></label><label class="compose-field"><span>제목</span><input id="compose-subject" type="text" placeholder="제목을 입력하세요" required></label><label class="compose-body-label" for="compose-body">내용</label><textarea id="compose-body" placeholder="메일 내용을 작성하세요..." required></textarea><footer class="compose-footer"><button class="send-button" type="submit"><svg><use href="#i-send"/></svg>보내기</button><span id="compose-status" aria-live="polite"></span></footer></form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
